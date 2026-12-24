@@ -1,0 +1,28 @@
+[package]
+name = "dbd-map-overlay"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+anyhow = "1"
+eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow"] }
+global-hotkey = "0.7"
+image = { version = "0.25", default-features = false, features = ["ico", "png", "jpeg", "webp"] }
+ocrs = "0.14"
+rten = "0.28"
+strsim = "0.11"
+unicode-normalization = "0.1"
+ureq = { version = "3", default-features = false, features = ["native-tls"] }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"

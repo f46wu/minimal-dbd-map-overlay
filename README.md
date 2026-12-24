@@ -1,0 +1,38 @@
+# minimal-dbd-map-overlay
+
+A simple Rust program for Windows that displays a Hens333 map in a click-through overlay while you play Dead by Daylight. Choose a map from the picker or use a hotkey to read the map title at the start of a trial.
+
+Based on [LucaFontanot's original DBD Map Overlay repository](https://github.com/LucaFontanot/dbd-map-overlay). The map artwork is by Hens333. See [Credits](CREDITS.md) for attribution.
+
+## Build and run
+
+Install stable Rust with the Windows MSVC toolchain and Visual Studio Build Tools with the **Desktop development with C++** workload and Windows SDK. From the repository root, run:
+
+```powershell
+cargo run --locked --release
+```
+
+The executable is `target/release/dbd-map-overlay.exe`. If you move it outside the checkout, put the map pack beside it at `maps/Hens333` or set `DBD_MAPS_DIR` to the Hens333 folder.
+
+## Use the overlay
+
+- **Status** shows whether OCR is ready and lets you choose the model folder.
+- **Hotkeys** lets you click a shortcut and press the key or combination you want. **Detect map** defaults to **F8**. **Hide/show overlay** starts unassigned and brings the last map back without another scan.
+- **Overlay Settings** lets you preview the overlay before launching the game and adjust width, opacity, and position.
+- **Map search** is at the bottom. Click a result to show that map.
+
+For OCR, run Dead by Daylight in borderless windowed mode. With the game focused, press your detection hotkey as the map title appears. The overlay displays **Detecting map…** until it finds a match or the scan ends. English game titles are recommended.
+
+## OCR models
+
+The app downloads the [Ocrs models](https://github.com/robertknight/ocrs-models) at startup into `%LOCALAPPDATA%\dbd-map-overlay-rust\ocr-models`. Capture and recognition run locally when you press the detection hotkey.
+
+To change the cache, enter an absolute path under **Status** and click **Save folder**. `DBD_OCR_CACHE_DIR` can supply a default before you save a folder in the picker. For offline use, set `DBD_OCR_MODELS_DIR` to a directory containing `text-detection.onnx` and `text-recognition.onnx`. The offline override takes precedence over the saved folder.
+
+## Tests
+
+```powershell
+cargo test --locked --release
+```
+
+Set `DBD_OCR_MODELS_DIR` to a populated model folder and add `-- --include-ignored` to run the OCR fixture and model startup tests.

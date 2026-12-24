@@ -1,0 +1,33 @@
+# AGENTS.md
+
+## Project
+
+DBD Map Overlay is a Windows Rust app for the Hens333 Dead by Daylight map pack. The picker uses egui and the overlay is a non-activating Win32 layered popup. The original project is [LucaFontanot/dbd-map-overlay](https://github.com/LucaFontanot/dbd-map-overlay). Keep the repository credit in the README and maintain asset attribution in CREDITS.md.
+
+## Layout and behavior
+
+- `Cargo.toml` and `Cargo.lock` are at the repository root. `build.rs` embeds `assets/app.ico` through `app.rc`.
+- `src/main.rs` wires the picker, overlay, and OCR worker. Keep Status, Hotkeys, and Overlay Settings above the search and map list.
+- `src/catalog.rs` reads PNG, JPEG, and WebP images in `maps/Hens333/<Realm>/`. `DBD_MAPS_DIR` can point directly at the Hens333 folder or its parent.
+- `src/overlay.rs` keeps the popup topmost without activating it. Hiding cancels any scan and retains the last map image for the next toggle.
+- `src/hotkeys.rs` records and saves shortcuts. Detection defaults to F8 and Hide/show overlay starts unassigned. A registration failure leaves the working binding active.
+- `src/capture.rs` captures the visible map title when the game is focused. `src/detection.rs` loads the Ocrs models in a worker at startup and scans only on the detection hotkey. Match the OCR result against the Hens333 catalog.
+- `src/preferences.rs` stores small settings in `%LOCALAPPDATA%/dbd-map-overlay-rust`. Model folder precedence is `DBD_OCR_MODELS_DIR`, the picker's saved folder, `DBD_OCR_CACHE_DIR`, then the default `ocr-models` subfolder.
+- Behaviour encrypts its live `DeadByDaylight.log`. The inspected plain configuration and dynamic content manifest lack a current-map field.
+
+## Commands
+
+- `cargo run --locked --release` builds and launches the Windows app.
+- `cargo test --locked --release` runs the tests. Set `DBD_OCR_MODELS_DIR` to a populated folder and add `-- --include-ignored` to include OCR tests.
+- `cargo fmt --check` checks Rust formatting.
+- Windows builds use the MSVC Rust toolchain and the Windows SDK.
+
+## Self-Updating Rule
+
+**AGENTS.md is the source of truth for agentic onboarding.** Every time an agent (human or AI) discovers a pattern, convention, or architectural decision that is not documented here, or corrects an outdated entry, it MUST update this file.
+
+1. **Before starting any task**: Read `AGENTS.md` to understand the project.
+2. **After completing any task**: Add useful new project knowledge under the relevant section.
+3. **On discovering stale information**: Correct it immediately.
+4. **Keep it concise**: Prefer one-line notes.
+5. **Never remove the self-updating rule**: This clause must survive all edits.
