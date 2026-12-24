@@ -30,6 +30,12 @@ The executable is `target/release/dbd-map-overlay.exe`. It includes the Hens333 
 
 For OCR, run Dead by Daylight in borderless windowed mode. With the game focused, press your detection hotkey as the map title appears. You can also open the Tab screen during the trial and press the same hotkey while the map name is visible. The overlay displays **Detecting map…** until it finds a match or the scan ends. English game titles are recommended.
 
+## Updates
+
+In **Status**, click **Check for updates**, then **Update and restart** when a newer version is available. Keep the executable in a folder you can write to. The app verifies the download against the SHA-256 digest from GitHub Releases before replacing the executable.
+
+To publish an update, bump the package version and build with `cargo build --locked --release`. Publish a stable release on this repository with the matching `vMAJOR.MINOR.PATCH` tag and attach the executable as `dbd-map-overlay.exe`.
+
 ## OCR models
 
 The app downloads the [Ocrs models](https://github.com/robertknight/ocrs-models) at startup into `%LOCALAPPDATA%\dbd-map-overlay-rust\ocr-models`. Capture and recognition run locally when you press the detection hotkey.

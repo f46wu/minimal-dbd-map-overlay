@@ -6,6 +6,7 @@ mod detection;
 mod hotkeys;
 mod overlay;
 mod preferences;
+mod updater;
 
 use std::sync::{
     Arc,
@@ -35,6 +36,7 @@ struct App {
     opacity: f32,
     position: egui::Pos2,
     status: String,
+    updater: updater::Panel,
     model_status: String,
     model_folder: String,
     model_revision: u64,
@@ -59,6 +61,7 @@ impl App {
             opacity: 0.85,
             position: egui::pos2(16.0, 16.0),
             status: String::new(),
+            updater: updater::Panel::default(),
             model_status: "Preparing OCR models…".into(),
             model_folder: detection::model_folder()
                 .map(|folder| folder.display().to_string())
@@ -263,6 +266,7 @@ impl App {
         if !self.status.is_empty() {
             ui.label(&self.status);
         }
+        self.updater.ui(ui);
 
         ui.separator();
         ui.heading("Hotkeys");
@@ -429,6 +433,9 @@ mod tests {
 }
 
 fn main() -> eframe::Result {
+    if updater::handle_startup() {
+        return Ok(());
+    }
     let icon = image::load_from_memory_with_format(
         include_bytes!("../assets/app.ico"),
         image::ImageFormat::Ico,

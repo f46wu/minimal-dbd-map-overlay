@@ -11,12 +11,17 @@ global-hotkey = "0.7"
 image = { version = "0.25", default-features = false, features = ["gif", "ico", "png", "jpeg", "webp"] }
 ocrs = "0.14"
 rten = "0.28"
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
 strsim = "0.11"
 unicode-normalization = "0.1"
 ureq = { version = "3", default-features = false, features = ["native-tls"] }
 windows-sys = { version = "0.59", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
+    "Win32_System_Threading",
     "Win32_UI_WindowsAndMessaging",
 ] }
 
