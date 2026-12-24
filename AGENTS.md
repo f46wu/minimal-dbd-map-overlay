@@ -14,6 +14,7 @@ DBD Map Overlay is a Windows Rust app for the Hens333 Dead by Daylight map pack.
 - `src/capture.rs` captures the visible map title when the game is focused. `src/detection.rs` loads the Ocrs models in a worker at startup and scans only on the detection hotkey. Match the OCR result against the Hens333 catalog.
 - OCR fixtures in `tests/fixtures/` store the cropped input image and feed it directly into recognition.
 - `src/updater.rs` checks this repo's stable GitHub Releases for a newer version, verifies the `dbd-map-overlay.exe` asset digest, and replaces the executable through a temporary copy after exit.
+- Before building a release asset, match the package version in `Cargo.toml` and `Cargo.lock` to the GitHub release tag. The updater compares the tag with the version embedded at build time.
 - Name bundled map files after the title shown in-game and place them under their realm. The catalog derives the picker name and OCR title from the filename stem.
 - `src/catalog.rs` merges local and bundled maps by case-insensitive realm/name and matches normalized OCR lines against the intro map title or the Tab screen's realm followed by map title, rejecting edit-distance ties between distinct titles.
 - Saving the OCR model folder cancels the current scan and reloads the worker. The picker uses revision numbers to ignore stale model status events.
