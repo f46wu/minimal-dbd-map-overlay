@@ -12,8 +12,9 @@ DBD Map Overlay is a Windows Rust app for the Hens333 Dead by Daylight map pack.
 - `src/overlay.rs` keeps the popup topmost without activating it. Hiding cancels any scan and retains the last map image for the next toggle.
 - `src/hotkeys.rs` records and saves shortcuts. Detection defaults to F8 and Hide/show overlay starts unassigned. A registration failure leaves the working binding active.
 - `src/capture.rs` captures the visible map title when the game is focused. `src/detection.rs` loads the Ocrs models in a worker at startup and scans only on the detection hotkey. Match the OCR result against the Hens333 catalog.
+- OCR fixtures in `tests/fixtures/` store the cropped input image and feed it directly into recognition.
 - Name bundled map files after the title shown in-game and place them under their realm. The catalog derives the picker name and OCR title from the filename stem.
-- `src/catalog.rs` merges local and bundled maps by case-insensitive realm/name and matches normalized OCR lines by edit distance, rejecting ties between distinct titles.
+- `src/catalog.rs` merges local and bundled maps by case-insensitive realm/name and matches normalized OCR lines against the intro map title or the Tab screen's realm followed by map title, rejecting edit-distance ties between distinct titles.
 - Saving the OCR model folder cancels the current scan and reloads the worker. The picker uses revision numbers to ignore stale model status events.
 - `src/preferences.rs` stores small settings in `%LOCALAPPDATA%/dbd-map-overlay-rust`. Model folder precedence is `DBD_OCR_MODELS_DIR`, the picker's saved folder, `DBD_OCR_CACHE_DIR`, then the default `ocr-models` subfolder.
 - Behaviour encrypts its live `DeadByDaylight.log`. The inspected plain configuration and dynamic content manifest lack a current-map field.

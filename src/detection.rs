@@ -234,6 +234,23 @@ mod tests {
 
     #[test]
     #[ignore = "requires OCR models in DBD_OCR_MODELS_DIR"]
+    fn recognizes_the_tab_screen_fixture() -> Result<()> {
+        ensure!(offline_models(), "Set DBD_OCR_MODELS_DIR first.");
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/map-name-crop-hartshorne-mall.png");
+        let frame = image::open(fixture)?.into_rgb8();
+        let text = read(&load_engine()?, frame)?;
+        let maps = crate::catalog::load();
+        assert_eq!(
+            crate::catalog::recognize(&maps, &text).map(|i| maps[i].name.as_str()),
+            Some("Hartshorne Mall"),
+            "{text}"
+        );
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires OCR models in DBD_OCR_MODELS_DIR"]
     fn prepares_models_before_receiving_a_scan_request() -> Result<()> {
         ensure!(
             env::var_os("DBD_OCR_MODELS_DIR").is_some(),

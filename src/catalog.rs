@@ -22,6 +22,7 @@ pub struct Map {
     image: MapImage,
     search: String,
     title: String,
+    tab_title: String,
     has_suffix: bool,
 }
 
@@ -55,9 +56,11 @@ fn title(name: &str) -> &str {
 impl Map {
     fn new(name: String, realm: &str, image: MapImage) -> Self {
         let label = format!("{name} ? {realm}");
+        let map_title = title(&name);
         Self {
-            title: fold(title(&name)),
-            has_suffix: title(&name) != name,
+            title: fold(map_title),
+            tab_title: fold(&format!("{realm} {map_title}")),
+            has_suffix: map_title != name,
             search: fold(&label),
             label,
             name,
@@ -167,7 +170,7 @@ pub fn recognize(maps: &[Map], text: &str) -> Option<usize> {
         let tolerance = (map.title.chars().count() / 7).min(3);
         let Some(distance) = candidates
             .iter()
-            .map(|line| levenshtein(line, &map.title))
+            .map(|line| levenshtein(line, &map.title).min(levenshtein(line, &map.tab_title)))
             .min()
             .filter(|distance| *distance <= tolerance)
         else {
@@ -242,6 +245,20 @@ mod tests {
         assert_eq!(recognize(&maps, "RACCOON CITY\nPOLICE STATION"), Some(0));
         assert_eq!(recognize(&maps, "RACCOON CITY"), None);
         assert!(maps[1].matches(&fold("Police Floor")));
+    }
+
+    #[test]
+    fn matches_a_tab_screen_title_with_its_realm() {
+        let maps = [Map::new(
+            "Hartshorne Mall".into(),
+            "The Subdivisions",
+            MapImage::Bundled(&[]),
+        )];
+        assert_eq!(
+            recognize(&maps, "THE SUBDIVISIONS - HARTSHORNE MALL\nA"),
+            Some(0)
+        );
+        assert_eq!(recognize(&maps, "THE SUBDIVISIONS"), None);
     }
 
     #[test]

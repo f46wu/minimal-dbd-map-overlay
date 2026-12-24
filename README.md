@@ -1,6 +1,6 @@
 # minimal-dbd-map-overlay
 
-A simple Rust program for Windows that displays a Hens333 map in a click-through overlay while you play Dead by Daylight. Choose a map from the picker or use a hotkey to read the map title at the start of a trial.
+A simple Rust program for Windows that displays a Hens333 map in a click-through overlay while you play Dead by Daylight. Choose a map from the picker or use a hotkey to read the map title at the start of a trial or from the in-game Tab screen.
 
 Based on [LucaFontanot's original DBD Map Overlay repository](https://github.com/LucaFontanot/dbd-map-overlay). The map artwork is by Hens333. See [Credits](CREDITS.md) for attribution.
 
@@ -28,7 +28,7 @@ The executable is `target/release/dbd-map-overlay.exe`. It includes the Hens333 
 - **Overlay Settings** lets you preview the overlay before launching the game and adjust width, opacity, and position.
 - **Map search** is at the bottom. Click a result to show that map.
 
-For OCR, run Dead by Daylight in borderless windowed mode. With the game focused, press your detection hotkey as the map title appears. The overlay displays **Detecting map…** until it finds a match or the scan ends. English game titles are recommended.
+For OCR, run Dead by Daylight in borderless windowed mode. With the game focused, press your detection hotkey as the map title appears. You can also open the Tab screen during the trial and press the same hotkey while the map name is visible. The overlay displays **Detecting map…** until it finds a match or the scan ends. English game titles are recommended.
 
 ## OCR models
 
