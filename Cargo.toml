@@ -8,7 +8,7 @@ license = "Apache-2.0"
 anyhow = "1"
 eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow"] }
 global-hotkey = "0.7"
-image = { version = "0.25", default-features = false, features = ["ico", "png", "jpeg", "webp"] }
+image = { version = "0.25", default-features = false, features = ["gif", "ico", "png", "jpeg", "webp"] }
 ocrs = "0.14"
 rten = "0.28"
 strsim = "0.11"

@@ -9,10 +9,17 @@ use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
 const CREATOR: &str = "Hens333";
 
+include!(concat!(env!("OUT_DIR"), "/bundled_maps.rs"));
+
+enum MapImage {
+    File(PathBuf),
+    Bundled(&'static [u8]),
+}
+
 pub struct Map {
     pub name: String,
     pub label: String,
-    pub path: PathBuf,
+    image: MapImage,
     search: String,
     title: String,
     has_suffix: bool,
@@ -46,7 +53,7 @@ fn title(name: &str) -> &str {
 }
 
 impl Map {
-    fn new(name: String, realm: &str, path: PathBuf) -> Self {
+    fn new(name: String, realm: &str, image: MapImage) -> Self {
         let label = format!("{name} ? {realm}");
         Self {
             title: fold(title(&name)),
@@ -54,7 +61,16 @@ impl Map {
             search: fold(&label),
             label,
             name,
-            path,
+            image,
+        }
+    }
+
+    pub fn decode(&self) -> image::ImageResult<image::DynamicImage> {
+        match &self.image {
+            MapImage::File(path) => image::ImageReader::open(path)?
+                .with_guessed_format()?
+                .decode(),
+            MapImage::Bundled(bytes) => image::load_from_memory(bytes),
         }
     }
 
@@ -77,7 +93,7 @@ fn images(dir: &Path) -> impl Iterator<Item = (String, PathBuf)> {
         let path = entry.path();
         let extension = path.extension()?.to_str()?.to_ascii_lowercase();
         if !entry.file_type().ok()?.is_file()
-            || !matches!(extension.as_str(), "png" | "jpg" | "jpeg" | "webp")
+            || !matches!(extension.as_str(), "gif" | "png" | "jpg" | "jpeg" | "webp")
         {
             return None;
         }
@@ -101,7 +117,10 @@ pub fn load() -> Vec<Map> {
         }
     }
     roots.push(PathBuf::from("maps"));
+    load_with_roots(roots)
+}
 
+fn load_with_roots(roots: Vec<PathBuf>) -> Vec<Map> {
     let mut maps = BTreeMap::new();
     for root in roots {
         let pack = if root
@@ -117,9 +136,14 @@ pub fn load() -> Vec<Map> {
             for (name, path) in images(&realm.path()) {
                 let key = format!("{realm_name}/{name}").to_lowercase();
                 maps.entry(key)
-                    .or_insert_with(|| Map::new(name, &realm_name, path));
+                    .or_insert_with(|| Map::new(name, &realm_name, MapImage::File(path)));
             }
         }
+    }
+    for &(realm, name, bytes) in BUNDLED_MAPS {
+        let key = format!("{realm}/{name}").to_lowercase();
+        maps.entry(key)
+            .or_insert_with(|| Map::new(name.into(), realm, MapImage::Bundled(bytes)));
     }
     let mut maps: Vec<_> = maps.into_values().collect();
     maps.sort_by(|a, b| a.search.cmp(&b.search).then_with(|| a.label.cmp(&b.label)));
@@ -180,12 +204,25 @@ mod tests {
         let maps = load();
         assert!(!maps.is_empty());
         assert!(maps.iter().all(|map| {
-            map.path
-                .parent()
+            let MapImage::File(path) = &map.image else {
+                return true;
+            };
+            path.parent()
                 .and_then(Path::parent)
                 .and_then(Path::file_name)
                 .is_some_and(|name| name.eq_ignore_ascii_case(CREATOR))
         }));
+    }
+
+    #[test]
+    fn loads_and_decodes_the_map_pack_without_external_folders() {
+        let maps = load_with_roots(Vec::new());
+        assert!(!maps.is_empty());
+        assert_eq!(maps.len(), BUNDLED_MAPS.len());
+        for map in maps {
+            assert!(matches!(map.image, MapImage::Bundled(_)));
+            assert!(map.decode().is_ok(), "could not decode {}", map.label);
+        }
     }
 
     #[test]
@@ -194,12 +231,12 @@ mod tests {
             Map::new(
                 "Raccoon City Police Station".into(),
                 "Raccoon City",
-                "a.png".into(),
+                MapImage::Bundled(&[]),
             ),
             Map::new(
                 "Raccoon City Police Station (1st Floor)".into(),
                 "Raccoon City",
-                "b.png".into(),
+                MapImage::Bundled(&[]),
             ),
         ];
         assert_eq!(recognize(&maps, "RACCOON CITY\nPOLICE STATION"), Some(0));
@@ -210,8 +247,8 @@ mod tests {
     #[test]
     fn leaves_the_selected_map_in_place_on_ambiguous_ocr() {
         let maps = [
-            Map::new("Blood Lodge".into(), "Autohaven", "a.png".into()),
-            Map::new("Blood Ledge".into(), "Autohaven", "b.png".into()),
+            Map::new("Blood Lodge".into(), "Autohaven", MapImage::Bundled(&[])),
+            Map::new("Blood Ledge".into(), "Autohaven", MapImage::Bundled(&[])),
         ];
         assert_eq!(recognize(&maps, "BLOOD LIDGe"), None);
         assert_eq!(recognize(&maps, "BLOOD LODGE"), Some(0));

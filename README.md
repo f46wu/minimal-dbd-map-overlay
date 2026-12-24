@@ -12,7 +12,7 @@ Install stable Rust with the Windows MSVC toolchain and Visual Studio Build Tool
 cargo run --locked --release
 ```
 
-The executable is `target/release/dbd-map-overlay.exe`. If you move it outside the checkout, put the map pack beside it at `maps/Hens333` or set `DBD_MAPS_DIR` to the Hens333 folder.
+The executable is `target/release/dbd-map-overlay.exe`. It includes the Hens333 map pack, so you can run it by itself. To override or add Hens333 maps, set `DBD_MAPS_DIR` to your pack or place it beside the executable as `maps/Hens333`.
 
 ## Use the overlay
 

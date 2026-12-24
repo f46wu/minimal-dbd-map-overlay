@@ -74,9 +74,7 @@ impl App {
 
     fn show_map(&mut self, index: usize) -> Result<()> {
         let map = &self.maps[index];
-        let image = image::ImageReader::open(&map.path)?
-            .with_guessed_format()?
-            .decode()?;
+        let image = map.decode()?;
         let image = if image.width().max(image.height()) > MAX_WIDTH * 2 {
             image.resize(
                 MAX_WIDTH * 2,
@@ -320,9 +318,6 @@ impl App {
                 .hint_text("Search Hens333 maps and realms")
                 .desired_width(f32::INFINITY),
         );
-        if self.maps.is_empty() {
-            ui.label("No Hens333 maps found. Put maps/Hens333 beside the app or set DBD_MAPS_DIR.");
-        }
         let query = catalog::fold(&self.query);
         let mut picked = None;
         egui::ScrollArea::vertical()
