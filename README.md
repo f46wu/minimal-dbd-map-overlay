@@ -4,6 +4,13 @@ A simple Rust program for Windows that displays a Hens333 map in a click-through
 
 Based on [LucaFontanot's original DBD Map Overlay repository](https://github.com/LucaFontanot/dbd-map-overlay). The map artwork is by Hens333. See [Credits](CREDITS.md) for attribution.
 
+## Windows support
+
+The release executable is Windows-only and targets 64-bit Intel and AMD PCs (x86-64).
+
+- **Windows 10 22H2:** Tested.
+- **Windows 11:** Expected to work with the same executable. It has yet to be tested on Windows 11.
+
 ## Build and run
 
 Install stable Rust with the Windows MSVC toolchain and Visual Studio Build Tools with the **Desktop development with C++** workload and Windows SDK. From the repository root, run:
