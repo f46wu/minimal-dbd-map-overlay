@@ -28,6 +28,8 @@ The executable is `target/release/dbd-map-overlay.exe`. It includes the Hens333 
 - **Overlay Settings** lets you preview the overlay before launching the game and adjust width, opacity, and position.
 - **Map search** is at the bottom. Click a result to show that map.
 
+Enable **Close to tray** under **Status** to hide the picker in the Windows notification area when you close its window. The overlay and hotkeys keep running. Click the tray icon to reopen the picker, or right-click it and choose **Quit** to exit the app. The **Minimize** button minimizes to the taskbar.
+
 For OCR, run Dead by Daylight in borderless windowed mode. With the game focused, press your detection hotkey as the map title appears. You can also open the Tab screen during the trial and press the same hotkey while the map name is visible. The overlay displays **Detecting map…** until it finds a match or the scan ends. English game titles are recommended.
 
 ## Updates

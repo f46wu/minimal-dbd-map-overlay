@@ -353,7 +353,7 @@ pub struct Panel {
 impl Panel {
     fn start(
         &mut self,
-        ctx: egui::Context,
+        wake: crate::tray::Wake,
         status: &str,
         work: impl FnOnce() -> Result<Outcome> + Send + 'static,
     ) {
@@ -362,11 +362,11 @@ impl Panel {
         self.status = status.into();
         thread::spawn(move || {
             let _ = send.send(work());
-            ctx.request_repaint();
+            wake.request_repaint();
         });
     }
 
-    pub fn ui(&mut self, ui: &mut egui::Ui) {
+    pub fn ui(&mut self, ui: &mut egui::Ui, wake: &crate::tray::Wake) {
         if let Some(job) = &self.job {
             let result = match job.try_recv() {
                 Ok(result) => Some(result),
@@ -385,7 +385,7 @@ impl Panel {
                     }
                     Ok(Outcome::Checked(None)) => "You have the latest version.".into(),
                     Ok(Outcome::Restart) => {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+                        wake.request_exit();
                         return;
                     }
                     Err(error) => format!("{error:#}"),
@@ -398,7 +398,7 @@ impl Panel {
                 .clicked()
             {
                 self.available = None;
-                self.start(ui.ctx().clone(), "Checking GitHub Releases…", || {
+                self.start(wake.clone(), "Checking GitHub Releases…", || {
                     check().map(Outcome::Checked)
                 });
             }
@@ -408,7 +408,7 @@ impl Panel {
                     .clicked()
             {
                 let update = update.clone();
-                self.start(ui.ctx().clone(), "Downloading update…", move || {
+                self.start(wake.clone(), "Downloading update…", move || {
                     prepare(update).map(|()| Outcome::Restart)
                 });
             }

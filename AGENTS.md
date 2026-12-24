@@ -10,6 +10,7 @@ DBD Map Overlay is a Windows Rust app for the Hens333 Dead by Daylight map pack.
 - `src/main.rs` wires the picker, overlay, and OCR worker. Keep Status, Hotkeys, and Overlay Settings above the search and map list.
 - `build.rs` embeds the map images from `maps/Hens333/<Realm>/`. The catalog uses the bundled images when no local map matches. Midwich has a `.webp` filename and GIF data, so decode by signature. `DBD_MAPS_DIR` can point directly at an optional Hens333 override pack or its parent.
 - `src/overlay.rs` keeps the popup topmost without activating it. Hiding cancels any scan and retains the last map image for the next toggle.
+- `src/tray.rs` redirects native window close to the notification area when Close to tray is enabled. Tray Quit and updater restart use `Wake::request_exit` to exit from either window state.
 - `src/hotkeys.rs` records and saves shortcuts. Detection defaults to F8 and Hide/show overlay starts unassigned. A registration failure leaves the working binding active.
 - `src/capture.rs` captures the visible map title when the game is focused. `src/detection.rs` loads the Ocrs models in a worker at startup and scans only on the detection hotkey. Match the OCR result against the Hens333 catalog.
 - OCR fixtures in `tests/fixtures/` store the cropped input image and feed it directly into recognition.

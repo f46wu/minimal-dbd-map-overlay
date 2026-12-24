@@ -12,12 +12,11 @@ use std::{
 };
 
 use anyhow::{Context, Result, ensure};
-use eframe::egui;
 use image::RgbImage;
 use ocrs::{ImageSource, OcrEngine, OcrEngineParams};
 use rten::Model;
 
-use crate::{capture, preferences};
+use crate::{capture, preferences, tray::Wake};
 
 const BURST: Duration = Duration::from_secs(8);
 const POLL: Duration = Duration::from_millis(400);
@@ -36,13 +35,13 @@ pub enum Request {
     Reload(u64),
 }
 
-pub fn start(ctx: egui::Context) -> (Sender<Request>, Receiver<Event>) {
+pub fn start(wake: Wake) -> (Sender<Request>, Receiver<Event>) {
     let (request, requests) = mpsc::channel();
     let (events, receiver) = mpsc::channel();
     thread::spawn(move || {
         let report = |event| {
             let _ = events.send(event);
-            ctx.request_repaint();
+            wake.request_repaint();
         };
         let mut revision = 0;
         let mut engine = prepare(&report, revision).ok();
@@ -256,7 +255,7 @@ mod tests {
             env::var_os("DBD_OCR_MODELS_DIR").is_some(),
             "Set DBD_OCR_MODELS_DIR first."
         );
-        let (requests, events) = start(egui::Context::default());
+        let (requests, events) = start(Wake::new(eframe::egui::Context::default()));
         assert!(matches!(
             events.recv_timeout(Duration::from_secs(10))?,
             Event::Preparing(0)

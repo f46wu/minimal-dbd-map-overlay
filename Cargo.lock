@@ -416,6 +416,7 @@ dependencies = [
  "global-hotkey",
  "image",
  "ocrs",
+ "raw-window-handle",
  "rten",
  "semver",
  "serde",

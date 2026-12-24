@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use eframe::egui;
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState, hotkey::HotKey};
 
-use crate::preferences;
+use crate::{preferences, tray::Wake};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -54,12 +54,12 @@ pub struct Hotkeys {
 }
 
 impl Hotkeys {
-    pub fn new(ctx: egui::Context) -> Self {
+    pub fn new(wake: Wake) -> Self {
         let (trigger, presses) = mpsc::channel();
         GlobalHotKeyEvent::set_event_handler(Some(move |event: GlobalHotKeyEvent| {
             if event.state == HotKeyState::Pressed {
                 let _ = trigger.send(event.id);
-                ctx.request_repaint();
+                wake.request_repaint();
             }
         }));
         let mut hotkeys = Self {

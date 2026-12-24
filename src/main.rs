@@ -6,6 +6,7 @@ mod detection;
 mod hotkeys;
 mod overlay;
 mod preferences;
+mod tray;
 mod updater;
 
 use std::sync::{
@@ -26,6 +27,8 @@ use crate::{
 
 const MAX_WIDTH: u32 = 600;
 struct App {
+    tray: Option<tray::Tray>,
+    wake: tray::Wake,
     maps: Vec<Map>,
     query: String,
     selected: Option<usize>,
@@ -49,8 +52,10 @@ struct App {
 
 impl App {
     fn new(ctx: &egui::Context) -> Self {
-        let (detection_requests, scan_events) = detection::start(ctx.clone());
+        let wake = tray::Wake::new(ctx.clone());
+        let (detection_requests, scan_events) = detection::start(wake.clone());
         Self {
+            tray: None,
             maps: catalog::load(),
             query: String::new(),
             selected: None,
@@ -68,7 +73,8 @@ impl App {
                 .unwrap_or_default(),
             model_revision: 0,
             offline_models: detection::offline_models(),
-            hotkeys: Hotkeys::new(ctx.clone()),
+            hotkeys: Hotkeys::new(wake.clone()),
+            wake,
             detection_requests,
             scan_events,
             scan: None,
@@ -263,10 +269,18 @@ impl App {
                 }
             });
         }
+        self.updater.ui(ui, &self.wake);
+        if let Some(tray) = &self.tray {
+            let mut enabled = tray.close_to_tray();
+            if ui.checkbox(&mut enabled, "Close to tray").changed()
+                && let Err(err) = tray.set_close_to_tray(enabled)
+            {
+                self.status = format!("Could not save Close to tray. {err:#}");
+            }
+        }
         if !self.status.is_empty() {
             ui.label(&self.status);
         }
-        self.updater.ui(ui);
 
         ui.separator();
         ui.heading("Hotkeys");
@@ -456,6 +470,13 @@ fn main() -> eframe::Result {
                 .with_min_inner_size([435.0, 460.0]),
             ..Default::default()
         },
-        Box::new(|creation| Ok(Box::new(App::new(&creation.egui_ctx)))),
+        Box::new(|creation| {
+            let mut app = App::new(&creation.egui_ctx);
+            match tray::Tray::attach(creation, app.wake.clone()) {
+                Ok(tray) => app.tray = Some(tray),
+                Err(err) => app.status = format!("Could not enable Close to tray. {err:#}"),
+            }
+            Ok(Box::new(app))
+        }),
     )
 }
